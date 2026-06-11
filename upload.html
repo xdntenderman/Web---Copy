@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FileHub Upload Center</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+background:#0d1117;
+color:white;
+min-height:100vh;
+padding:30px;
+}
+
+.container{
+max-width:1400px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+font-size:40px;
+}
+
+.search-box{
+margin-bottom:20px;
+}
+
+.search-box input{
+width:100%;
+padding:15px;
+background:#161b22;
+border:1px solid #30363d;
+border-radius:10px;
+color:white;
+font-size:16px;
+}
+
+.upload-zone{
+border:3px dashed #3b82f6;
+border-radius:20px;
+padding:60px;
+text-align:center;
+cursor:pointer;
+transition:0.3s;
+background:#161b22;
+}
+
+.upload-zone:hover{
+background:#1d2430;
+}
+
+.upload-zone.drag{
+border-color:#22c55e;
+transform:scale(1.01);
+}
+
+.upload-zone h2{
+margin-bottom:10px;
+}
+
+.upload-zone p{
+opacity:.7;
+}
+
+#fileInput{
+display:none;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+margin-top:25px;
+margin-bottom:25px;
+}
+
+.stat-card{
+background:#161b22;
+padding:20px;
+border-radius:15px;
+border:1px solid #30363d;
+}
+
+.stat-card h3{
+font-size:30px;
+margin-top:10px;
+}
+
+.file-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+gap:20px;
+}
+
+.file-card{
+background:#161b22;
+border-radius:15px;
+overflow:hidden;
+border:1px solid #30363d;
+}
+
+.preview{
+height:220px;
+background:#0f141c;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+.preview img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.preview video{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.file-info{
+padding:15px;
+}
+
+.file-name{
+font-weight:bold;
+word-break:break-all;
+margin-bottom:10px;
+}
+
+.file-size{
+opacity:.7;
+font-size:14px;
+margin-bottom:10px;
+}
+
+.progress{
+height:8px;
+background:#222;
+border-radius:999px;
+overflow:hidden;
+margin-bottom:10px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:#3b82f6;
+transition:.2s;
+}
+
+.btn-row{
+display:flex;
+gap:10px;
+}
+
+.btn{
+flex:1;
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.delete-btn{
+background:#ef4444;
+color:white;
+}
+
+.download-btn{
+background:#22c55e;
+color:white;
+}
+
+.empty{
+text-align:center;
+opacity:.6;
+padding:50px;
+font-size:18px;
+}
+
+@media(max-width:700px){
+
+.upload-zone{
+padding:30px;
+}
+
+h1{
+font-size:30px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📁 File Upload Center</h1>
+
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search uploaded files...">
+</div>
+
+<div class="upload-zone" id="uploadZone">
+<h2>⬆ Upload Files</h2>
+<p>Drag & Drop atau Klik Disini</p>
+<input type="file" id="fileInput" multiple>
+</div>
+
+<div class="stats">
+
+<div class="stat-card">
+<div>Total Files</div>
+<h3 id="totalFiles">0</h3>
+</div>
+
+<div class="stat-card">
+<div>Total Size</div>
+<h3 id="totalSize">0 MB</h3>
+</div>
+
+</div>
+
+<div id="fileContainer" class="file-grid"></div>
+
+<div id="emptyState" class="empty">
+Belum ada file diupload.
+</div>
+
+</div>
+
+<script>
+
+const uploadZone =
+document.getElementById("uploadZone");
+
+const fileInput =
+document.getElementById("fileInput");
+
+const fileContainer =
+document.getElementById("fileContainer");
+
+const emptyState =
+document.getElementById("emptyState");
+
+const totalFiles =
+document.getElementById("totalFiles");
+
+const totalSize =
+document.getElementById("totalSize");
+
+const searchInput =
+document.getElementById("searchInput");
+
+let uploadedFiles = [];
+
+uploadZone.addEventListener("click",()=>{
+
+fileInput.click();
+
+});
+
+uploadZone.addEventListener("dragover",(e)=>{
+
+e.preventDefault();
+
+uploadZone.classList.add("drag");
+
+});
+
+uploadZone.addEventListener("dragleave",()=>{
+
+uploadZone.classList.remove("drag");
+
+});
+
+uploadZone.addEventListener("drop",(e)=>{
+
+e.preventDefault();
+
+uploadZone.classList.remove("drag");
+
+handleFiles(e.dataTransfer.files);
+
+});
+
+fileInput.addEventListener("change",(e)=>{
+
+handleFiles(e.target.files);
+
+});
+
+function handleFiles(files){
+
+Array.from(files).forEach(file=>{
+
+createFileCard(file);
+
+uploadedFiles.push(file);
+
+});
+
+updateStats();
+
+}
+
+function createFileCard(file){
+
+emptyState.style.display="none";
+
+const card =
+document.createElement("div");
+
+card.className="file-card";
+
+const preview =
+document.createElement("div");
+
+preview.className="preview";
+
+if(file.type.startsWith("image/")){
+
+const img =
+document.createElement("img");
+
+img.src =
+URL.createObjectURL(file);
+
+preview.appendChild(img);
+
+}
+
+else if(file.type.startsWith("video/")){
+
+const video =
+document.createElement("video");
+
+video.src =
+URL.createObjectURL(file);
+
+video.controls=true;
+
+preview.appendChild(video);
+
+}
+
+else{
+
+preview.innerHTML=
+"<h2>📄 FILE</h2>";
+
+}
+
+const sizeMB =
+(file.size/1024/1024).toFixed(2);
+
+card.innerHTML =
+
+`
+<div class="file-info">
+
+<div class="file-name">
+${file.name}
+</div>
+
+<div class="file-size">
+${sizeMB} MB
+</div>
+
+<div class="progress">
+<div class="progress-bar"></div>
+</div>
+
+<div class="btn-row">
+
+<button class="btn download-btn">
+Download
+</button>
+
+<button class="btn delete-btn">
+Delete
+</button>
+
+</div>
+
+</div>
+`;
+
+card.prepend(preview);
+
+fileContainer.appendChild(card);
+
+simulateProgress(
+card.querySelector(".progress-bar")
+);
+
+card
+.querySelector(".download-btn")
+.onclick = ()=>{
+
+const a =
+document.createElement("a");
+
+a.href =
+URL.createObjectURL(file);
+
+a.download =
+file.name;
+
+a.click();
+
+};
+
+card
+.querySelector(".delete-btn")
+.onclick = ()=>{
+
+card.remove();
+
+uploadedFiles =
+uploadedFiles.filter(
+f=>f!==file
+);
+
+updateStats();
+
+if(uploadedFiles.length===0){
+
+emptyState.style.display="block";
+
+}
+
+};
+
+}
+
+function simulateProgress(bar){
+
+let progress = 0;
+
+const interval =
+setInterval(()=>{
+
+progress +=
+Math.random()*15;
+
+if(progress>=100){
+
+progress=100;
+
+clearInterval(interval);
+
+}
+
+bar.style.width=
+progress+"%";
+
+},120);
+
+}
+
+function updateStats(){
+
+totalFiles.innerText =
+uploadedFiles.length;
+
+let total = 0;
+
+uploadedFiles.forEach(file=>{
+
+total += file.size;
+
+});
+
+totalSize.innerText =
+(total/1024/1024)
+.toFixed(2)
++
+" MB";
+
+}
+
+searchInput.addEventListener(
+"input",
+()=>{
+
+const value =
+searchInput.value
+.toLowerCase();
+
+const cards =
+document.querySelectorAll(
+".file-card"
+);
+
+cards.forEach(card=>{
+
+const name =
+card.querySelector(
+".file-name"
+)
+.innerText
+.toLowerCase();
+
+if(name.includes(value)){
+
+card.style.display=
+"block";
+
+}
+else{
+
+card.style.display=
+"none";
+
+}
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

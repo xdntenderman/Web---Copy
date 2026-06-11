@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FileHub Pro</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:#0b1020;
+    color:white;
+    min-height:100vh;
+}
+
+header{
+    position:sticky;
+    top:0;
+    backdrop-filter:blur(15px);
+    background:rgba(0,0,0,.4);
+    border-bottom:1px solid rgba(255,255,255,.1);
+    z-index:999;
+}
+
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 30px;
+}
+
+.logo{
+    font-size:30px;
+    font-weight:bold;
+    color:#00d4ff;
+}
+
+.menu{
+    display:flex;
+    gap:25px;
+}
+
+.menu a{
+    text-decoration:none;
+    color:white;
+    transition:.3s;
+}
+
+.menu a:hover{
+    color:#00d4ff;
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+}
+
+.search-box input{
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    width:250px;
+}
+
+.hero{
+    height:500px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:60px;
+    margin-bottom:20px;
+}
+
+.hero p{
+    max-width:700px;
+    opacity:.8;
+}
+
+.btns{
+    margin-top:30px;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin:5px;
+}
+
+.primary{
+    background:#00d4ff;
+}
+
+.secondary{
+    background:#20293f;
+    color:white;
+}
+
+.section{
+    padding:50px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#11182e;
+    padding:20px;
+    border-radius:15px;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.upload-box{
+    border:2px dashed #00d4ff;
+    padding:50px;
+    text-align:center;
+    border-radius:15px;
+}
+
+.upload-box.drag{
+    background:#16233d;
+}
+
+.file-list{
+    margin-top:30px;
+}
+
+.file-item{
+    background:#121c34;
+    padding:15px;
+    margin-bottom:10px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+}
+
+footer{
+    margin-top:50px;
+    text-align:center;
+    padding:40px;
+    border-top:1px solid rgba(255,255,255,.1);
+}
+
+.dark-toggle{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    background:#00d4ff;
+    color:black;
+    font-size:24px;
+}
+
+.light{
+    background:white;
+    color:black;
+}
+
+.light .card{
+    background:#ececec;
+    color:black;
+}
+
+.light .file-item{
+    background:#ececec;
+    color:black;
+}
+
+.light header{
+    background:rgba(255,255,255,.7);
+}
+
+@media(max-width:768px){
+
+nav{
+    flex-direction:column;
+    gap:20px;
+}
+
+.hero h1{
+    font-size:40px;
+}
+
+.search-box input{
+    width:100%;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<nav>
+
+<div class="logo">
+FileHub Pro
+</div>
+
+<div class="menu">
+<a href="#home">Home</a>
+<a href="#explore">Explore</a>
+<a href="#upload">Upload</a>
+<a href="#about">About</a>
+</div>
+
+<div class="search-box">
+<input id="searchInput" placeholder="Search files...">
+</div>
+
+</nav>
+</header>
+
+<section class="hero" id="home">
+
+<h1>Share Files Faster 🚀</h1>
+
+<p>
+Upload, search, organize and share files in a modern interface.
+</p>
+
+<div class="btns">
+<button class="primary">Get Started</button>
+<button class="secondary">Explore</button>
+</div>
+
+</section>
+
+<section class="section" id="explore">
+
+<h2>Trending Files</h2>
+
+<br>
+
+<div class="grid" id="fileContainer">
+
+<div class="card">
+<h3>Project.zip</h3>
+<p>120 MB</p>
+</div>
+
+<div class="card">
+<h3>Wallpaper Pack</h3>
+<p>350 MB</p>
+</div>
+
+<div class="card">
+<h3>Linux ISO</h3>
+<p>4.2 GB</p>
+</div>
+
+<div class="card">
+<h3>Presentation.pptx</h3>
+<p>15 MB</p>
+</div>
+
+<div class="card">
+<h3>Video.mp4</h3>
+<p>2.5 GB</p>
+</div>
+
+<div class="card">
+<h3>Music Pack</h3>
+<p>800 MB</p>
+</div>
+
+</div>
+
+</section>
+
+<section class="section" id="upload">
+
+<h2>Upload Files</h2>
+
+<br>
+
+<div class="upload-box" id="dropZone">
+
+<h3>Drag & Drop Files Here</h3>
+
+<br>
+
+<input type="file" id="fileInput" multiple>
+
+</div>
+
+<div class="file-list" id="uploadedFiles">
+
+</div>
+
+</section>
+
+<section class="section" id="about">
+
+<h2>About FileHub</h2>
+
+<br>
+
+<p>
+FileHub Pro adalah contoh website berbagi file modern
+dengan Search, Upload, Explore dan Dark Mode.
+</p>
+
+</section>
+
+<footer>
+2026 © FileHub Pro
+</footer>
+
+<button class="dark-toggle" id="themeBtn">
+🌙
+</button>
+
+<script>
+
+const searchInput =
+document.getElementById("searchInput");
+
+searchInput.addEventListener("keyup",()=>{
+
+let value =
+searchInput.value.toLowerCase();
+
+let cards =
+document.querySelectorAll(".card");
+
+cards.forEach(card=>{
+
+let text =
+card.innerText.toLowerCase();
+
+if(text.includes(value))
+{
+card.style.display="block";
+}
+else
+{
+card.style.display="none";
+}
+
+});
+
+});
+
+const dropZone =
+document.getElementById("dropZone");
+
+const fileInput =
+document.getElementById("fileInput");
+
+const uploadedFiles =
+document.getElementById("uploadedFiles");
+
+dropZone.addEventListener("dragover",(e)=>{
+e.preventDefault();
+dropZone.classList.add("drag");
+});
+
+dropZone.addEventListener("dragleave",()=>{
+dropZone.classList.remove("drag");
+});
+
+dropZone.addEventListener("drop",(e)=>{
+e.preventDefault();
+dropZone.classList.remove("drag");
+
+handleFiles(e.dataTransfer.files);
+});
+
+fileInput.addEventListener("change",()=>{
+handleFiles(fileInput.files);
+});
+
+function handleFiles(files){
+
+for(let i=0;i<files.length;i++){
+
+let file=files[i];
+
+let div =
+document.createElement("div");
+
+div.className="file-item";
+
+let size =
+(file.size/1024/1024).toFixed(2);
+
+div.innerHTML=
+`
+<span>${file.name}</span>
+<span>${size} MB</span>
+`;
+
+uploadedFiles.appendChild(div);
+
+}
+
+}
+
+const themeBtn =
+document.getElementById("themeBtn");
+
+themeBtn.addEventListener("click",()=>{
+
+document.body.classList.toggle("light");
+
+if(document.body.classList.contains("light"))
+{
+themeBtn.innerHTML="☀️";
+}
+else
+{
+themeBtn.innerHTML="🌙";
+}
+
+});
+
+function generateDummyFiles(){
+
+const names=[
+"Anime.zip",
+"Movie.mp4",
+"Ubuntu.iso",
+"Photos.rar",
+"Music.mp3",
+"Document.pdf",
+"GameSetup.exe",
+"TexturePack.zip",
+"WallpaperPack.rar",
+"CodeProject.zip"
+];
+
+for(let i=0;i<20;i++){
+
+let card =
+document.createElement("div");
+
+card.className="card";
+
+card.innerHTML=
+`
+<h3>${names[Math.floor(Math.random()*names.length)]}</h3>
+<p>${Math.floor(Math.random()*5000)} MB</p>
+`;
+
+document
+.getElementById("fileContainer")
+.appendChild(card);
+
+}
+
+}
+
+generateDummyFiles();
+
+let counter=0;
+
+setInterval(()=>{
+
+counter++;
+
+document.title=
+"FileHub Pro | Online Users: "
++
+(500+counter);
+
+if(counter>500)
+{
+counter=0;
+}
+
+},1000);
+
+window.addEventListener("scroll",()=>{
+
+let scroll=
+window.scrollY;
+
+document.querySelector(".hero")
+.style.transform=
+`translateY(${scroll*0.2}px)`;
+
+});
+
+</script>
+
+</body>
+</html>

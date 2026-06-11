@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FileHub Auth</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Segoe UI, sans-serif;
+}
+
+body {
+    /* Pakai min-height & padding biar kalau di HP layarnya kecil banget tetep bisa di-scroll dan gak mepet ujung */
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px; 
+    background: linear-gradient(-45deg, #0f172a, #1e293b, #005c8a, #0b1020);
+    background-size: 400% 400%;
+    animation: gradientBG 12s ease infinite;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.auth-container {
+    /* FIX RESPONSIF DI SINI */
+    width: 100%;
+    max-width: 1000px; 
+    min-height: 600px; 
+    
+    background: rgba(255, 255, 255, .05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 25px;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 0 50px rgba(0, 0, 0, .4);
+    opacity: 0;
+    transform: translateY(40px);
+    animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 50px;
+    color: white;
+    background: linear-gradient(135deg, rgba(59, 130, 246, .2), rgba(34, 197, 94, .2));
+    text-align: center;
+}
+
+.left h1 {
+    font-size: 60px;
+    margin-bottom: 15px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+.left p {
+    opacity: .8;
+    max-width: 400px;
+    line-height: 1.5;
+}
+
+.right {
+    flex: 1;
+    padding: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.tabs {
+    display: flex;
+    margin-bottom: 30px;
+    gap: 10px;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #1e293b;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.tabs button:hover {
+    background: #2a3b55;
+    transform: translateY(-2px);
+}
+
+.tabs button.active {
+    background: #3b82f6;
+    transform: translateY(0);
+    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+input {
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #1e293b;
+    color: white;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #3b82f6;
+    background: #2a3b55;
+}
+
+.auth-btn {
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.auth-btn:hover {
+    background: #2563eb;
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+}
+
+.auth-btn:active {
+    transform: scale(0.98);
+}
+
+.extra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    color: white;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.link {
+    cursor: pointer;
+    color: #60a5fa;
+    transition: color 0.3s ease;
+}
+
+.link:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+}
+
+#registerForm {
+    display: none;
+}
+
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #22c55e;
+    padding: 15px 25px;
+    border-radius: 10px;
+    color: white;
+    opacity: 0;
+    transform: translateX(50px);
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    box-shadow: 0 10px 20px rgba(34, 197, 94, 0.3);
+    z-index: 1000;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* === MEDIA QUERIES UNTUK RESPONSIVE (HP & TABLET) === */
+@media(max-width: 900px) {
+    .auth-container {
+        flex-direction: column; /* Bikin layouynya numpuk atas-bawah */
+        min-height: auto; /* Tinggi menyesuaikan form */
+        border-radius: 20px;
+    }
+
+    .left {
+        padding: 40px 20px;
+        flex: none; 
+    }
+
+    .left h1 {
+        font-size: 45px; /* Teks dikecilin dikit biar muat di HP */
+    }
+
+    .right {
+        padding: 40px 20px;
+        flex: none;
+    }
+}
+
+/* Penyesuaian buat HP layar kecil (contoh hp jadul/sempit) */
+@media(max-width: 480px) {
+    .left h1 {
+        font-size: 35px;
+    }
+    
+    .extra {
+        flex-direction: column; /* Remember Me sama Forgot Password dibikin atas-bawah */
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="toast" id="toast">✅ Login Berhasil! Redirecting...</div>
+
+<div class="auth-container">
+    <div class="left">
+        <h1>FileHub</h1>
+        <p>Upload, Share, Explore dan Kelola file dengan tampilan modern.</p>
+    </div>
+
+    <div class="right">
+        <div class="tabs">
+            <button class="active" id="loginTab">Login</button>
+            <button id="registerTab">Register</button>
+        </div>
+
+        <form id="loginForm">
+            <input type="email" placeholder="Email" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button class="auth-btn" type="submit">Login</button>
+            <div class="extra">
+                <label><input type="checkbox"> Remember Me</label>
+                <span class="link">Forgot Password?</span>
+            </div>
+        </form>
+
+        <form id="registerForm">
+            <input type="text" placeholder="Username (e.g. DafKunMC)" required>
+            <input type="email" placeholder="Email" required>
+            <input type="password" placeholder="Password" required>
+            <input type="password" placeholder="Confirm Password" required>
+            <button class="auth-btn" type="submit">Create Account</button>
+        </form>
+    </div>
+</div>
+
+<script>
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const toast = document.getElementById("toast");
+
+function animateForm(formElement) {
+    formElement.style.animation = 'none';
+    formElement.offsetHeight; 
+    formElement.style.animation = 'slideInRight 0.4s ease forwards';
+}
+
+window.onload = () => animateForm(loginForm);
+
+loginTab.onclick = () => {
+    loginForm.style.display = "flex";
+    registerForm.style.display = "none";
+    loginTab.classList.add("active");
+    registerTab.classList.remove("active");
+    animateForm(loginForm);
+};
+
+registerTab.onclick = () => {
+    loginForm.style.display = "none";
+    registerForm.style.display = "flex";
+    registerTab.classList.add("active");
+    loginTab.classList.remove("active");
+    animateForm(registerForm);
+};
+
+loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    localStorage.setItem("loggedIn", "true");
+    
+    const btn = loginForm.querySelector('.auth-btn');
+    btn.innerHTML = "Memproses...";
+    btn.style.opacity = "0.8";
+
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        window.location = "index.html";
+    }, 1500); 
+});
+
+registerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    alert("Akun berhasil dibuat! Silakan Login.");
+    loginTab.click(); 
+});
+
+if(localStorage.getItem("loggedIn")) {
+    console.log("User already logged in");
+}
+</script>
+
+</body>
+</html>
